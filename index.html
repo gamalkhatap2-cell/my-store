@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Scale Trick – Profit Tracker</title>
+<style>
+:root{--bg:#08070d;--c:#16131f;--c2:#1f1b2e;--b:#ffffff1a;--t:#f4f2fa;--m:#a9a4ba;--p:#7b2fd0;--ok:#2ecc8f;--wa:#ffb020;--er:#ff5a5f}
+*{box-sizing:border-box;margin:0}
+body{background:var(--bg);color:var(--t);font-family:-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;padding-bottom:calc(84px + env(safe-area-inset-bottom,0px));min-height:100vh}
+button,input,select{font:inherit;color:inherit}
+header{position:sticky;top:0;z-index:5;background:#08070dee;backdrop-filter:blur(10px);padding:calc(10px + env(safe-area-inset-top,0px)) 14px 10px;border-bottom:1px solid var(--b)}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.logo{font-weight:800;font-size:18px;flex:1;white-space:nowrap}
+.logo b{color:#b58cf5}
+select,input{background:var(--c2);border:1px solid var(--b);border-radius:12px;padding:10px 12px;min-width:0}
+select option{background:#1f1b2e}
+.btn{background:linear-gradient(#7b2fd0,#5b0fa8);border:0;border-radius:12px;padding:10px 14px;font-weight:600;cursor:pointer}
+.ghost{background:var(--c2);border:1px solid var(--b)}
+.sm{padding:6px 10px;font-size:13px;border-radius:9px}
+.danger{background:#ff5a5f22;color:#ff8a8d;border:1px solid #ff5a5f55}
+main{max-width:760px;margin:0 auto;padding:14px}
+h2{font-size:20px;margin:18px 0 10px}
+.card{background:var(--c);border:1px solid var(--b);border-radius:18px;padding:14px;margin-bottom:12px}
+.bank{background:linear-gradient(135deg,#8a3fe0,#4a0e9a 60%,#2d0a63);border-radius:22px;padding:18px;box-shadow:0 20px 40px #5b0fa844;position:relative;overflow:hidden;direction:ltr;text-align:left}
+.bank:before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(135deg,#ffffff08 0 2px,transparent 2px 8px)}
+.bank>*{position:relative}
+.lbl{font-size:12px;letter-spacing:.14em;opacity:.85;font-weight:600}
+.big{font-size:40px;font-weight:800;margin:4px 0}
+.big small{font-size:18px;font-weight:500;opacity:.8;margin-right:6px}
+.chip{width:46px;height:34px;border-radius:7px;background:linear-gradient(135deg,#ffe27a,#c8921a);position:absolute;right:0;top:0}
+.sub{color:#8ff0cf;font-size:13px;font-weight:600;margin-bottom:12px}
+.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.stats div{background:#ffffff1c;border-radius:12px;padding:9px 11px;font-size:12px}
+.stats div:first-child{border:1px dashed #fff6}
+.stats b{display:block;font-size:16px;margin-bottom:2px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px}
+.form .full{grid-column:1/-1}
+.item{display:flex;gap:10px;align-items:center;padding:11px 0;border-bottom:1px solid var(--b)}
+.item:last-child{border:0}
+.item .i{flex:1;min-width:0}
+.item .i small{color:var(--m);display:block;font-size:12px}
+.amt{font-weight:700;white-space:nowrap}
+.tag{border:0;border-radius:20px;padding:4px 10px;font-size:12px;font-weight:700;cursor:pointer}
+.s-d{background:#2ecc8f26;color:var(--ok)}.s-w{background:#ffb02026;color:var(--wa)}.s-c{background:#ff5a5f26;color:var(--er)}
+.empty{color:var(--m);text-align:center;padding:18px}
+.bar{height:8px;border-radius:4px;background:var(--p);margin-top:4px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+td,th{padding:8px 4px;text-align:start;border-bottom:1px solid var(--b)}
+nav{position:fixed;bottom:0;inset-inline:0;background:#12101a;border-top:1px solid var(--b);display:flex;justify-content:space-around;padding:8px 6px calc(8px + env(safe-area-inset-bottom,0px));z-index:6}
+nav button{background:none;border:0;color:var(--m);display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;padding:6px 3px;border-radius:14px;cursor:pointer;flex:1}
+nav button span{font-size:20px}
+nav button.on{color:#fff;background:#7b2fd033}
+</style>
+</head>
+<body>
+<header><div class="row">
+<div class="logo">Scale <b>Trick</b></div>
+<button class="btn ghost sm" onclick="toggleLang()" id="lg"></button>
+</div>
+<div class="row" style="margin-top:8px">
+<select id="brand" onchange="S.cur=this.value;save()" style="flex:1"></select>
+<button class="btn ghost sm" onclick="addBrand()">＋</button>
+<select id="per" onchange="S.period=this.value;save()"></select>
+</div></header>
+<main id="app"></main>
+<nav id="nav"></nav>
+<input type="file" id="imp" accept=".json,application/json" hidden>
+<div id="toast" style="display:none;position:fixed;top:calc(12px + env(safe-area-inset-top,0px));inset-inline:14px;z-index:30;background:#2ecc8f;color:#04140d;font-weight:700;padding:12px 14px;border-radius:14px;text-align:center"></div>
+<div id="scm" style="display:none;position:fixed;inset:0;z-index:20;background:#000000d0;align-items:center;justify-content:center;padding:14px"></div>
+<div id="rdr2" style="display:none"></div>
+<script>
+const D={
+ar:{scan:'مسح رقم الشحنة بالكاميرا (Scan Tracking)',scanS:'مسح بالكاميرا',srch:'بحث في الطلبات (رقم / اسم)',scWarn:'⚠️ المتصفحات غالباً لا تسمح بالكاميرا إلا عبر HTTPS أو localhost. لو فتحت الملف محلياً ولم تعمل الكاميرا، ارفع صورة البوليصة من المعرض/الجهاز أو اكتب الرقم يدوياً.',upl:'🖼️ رفع صورة البوليصة',rst:'🔄 تشغيل الكاميرا',cls:'إغلاق الكاميرا',scLoad:'جارٍ تشغيل الكاميرا...',scAim:'وجّه الكاميرا نحو الباركود أو رمز QR',scFail:'تعذر تشغيل الكاميرا أو قراءة الرقم. جرّب رفع صورة أو اكتب الرقم يدوياً.',scOk:'تم التقاط الرقم:',scRd:'جارٍ قراءة الصورة...',ocrRun:'جارٍ استخراج الأرقام من الصورة (OCR)...',pickc:'اختر الرقم الصحيح أدناه أو اكتبه يدوياً',noc:'لم يُعثر على رقم واضح. اكتبه يدوياً.',scMan:'أو اكتب الرقم يدوياً',inv:'المخزن',pname:'اسم المنتج',qty:'الكمية',uc:'التكلفة للوحدة',up:'سعر البيع للوحدة',addst:'+ رصيد',sval:'إجمالي قيمة المخزون',lowc:'مخزون منخفض',out:'نفد',pick:'اختيار من المخزن (Select from Stock)',manual:'— طلب يدوي بدون منتج —',nostock:'الكمية المطلوبة أكبر من المتاح في المخزن. المتاح: ',tot:'إجمالي الطلب',totc:'إجمالي التكلفة',thr:'حد تنبيه انخفاض المخزون',addq:'الكمية المضافة للمخزن؟',left:'متاح',ov:'نظرة عامة',orders:'الطلبات',money:'المصاريف والسحب',more:'التقارير',net:'صافي الربح المتبقي',coll:'الربح قبل المسحوبات',way:'في الطريق',canc:'إلغاءات ومرتجعات',ordN:'إجمالي الطلبات',all:'كل البراندات',p7:'7 أيام',p30:'30 يوم',pm:'هذا الشهر',pa:'الكل',add:'إضافة',save:'حفظ',cancel:'إلغاء',desc:'رقم الشحنة / رقم الطلب',date:'التاريخ',sales:'قيمة المبيعات',cost:'تكلفة المنتج',status:'الحالة',d:'تم التسليم',w:'في الطريق',c:'ملغي / مرتجع',title:'العنوان',cat:'الفئة',amount:'المبلغ',who:'الساحب',note:'طريقة السحب / ملاحظة',me:'أنا',pt:'الشريك',tm:'إجمالي مسحوباتي',tp:'مسحوبات الشريك',tt:'إجمالي المسحوبات',df:'الفرق بين الطرفين',exp:'المصاريف الإضافية',wd:'المسحوبات',empty:'لا توجد بيانات',edit:'تعديل',del:'حذف',cats:['إعلانات','شحن وتغليف','مرتجعات شحن','أدوات','أخرى'],set:'الإعدادات',nm:'اسمي',np:'اسم الشريك',bk:'نسخة احتياطية',ex:'تصدير JSON',im:'استيراد JSON',clr:'مسح كل البيانات',sure:'متأكد؟ سيتم حذف كل البيانات.',nb:'اسم البراند الجديد',bs:'ملخص البراندات',ec:'المصاريف حسب الفئة',net2:'الصافي',lang:'English',cur:'ج.م',bad:'ملف غير صالح',ren:'تعديل اسم البراند'},
+en:{scan:'Scan Tracking (camera)',scanS:'Scan',srch:'Search orders (number / name)',scWarn:'⚠️ Browsers usually allow the camera only over HTTPS or localhost. If you opened this file locally and the camera fails, upload a photo of the waybill from your gallery/device or type the number manually.',upl:'🖼️ Upload waybill photo',rst:'🔄 Start camera',cls:'Close camera',scLoad:'Starting camera...',scAim:'Point the camera at the barcode or QR code',scFail:'Could not start the camera or read the number. Try uploading a photo or type it manually.',scOk:'Captured:',scRd:'Reading image...',ocrRun:'Extracting numbers from image (OCR)...',pickc:'Pick the right number below or type it manually',noc:'No clear number found. Type it manually.',scMan:'Or type the number manually',inv:'Stock',pname:'Product name',qty:'Quantity',uc:'Unit cost',up:'Unit price',addst:'+ Stock',sval:'Total stock value',lowc:'Low stock',out:'Out',pick:'Select from Stock',manual:'— Manual order, no product —',nostock:'Requested quantity exceeds stock. Available: ',tot:'Order total',totc:'Total cost',thr:'Low-stock alert level',addq:'Quantity to add?',left:'left',ov:'Overview',orders:'Orders',money:'Expenses & Withdrawals',more:'Analytics',net:'NET PROFIT AVAILABLE',coll:'Collected profit',way:'On the way',canc:'Cancels & returns',ordN:'Orders',all:'All brands',p7:'7 days',p30:'30 days',pm:'This month',pa:'All time',add:'Add',save:'Save',cancel:'Cancel',desc:'Tracking # / Order #',date:'Date',sales:'Sales amount',cost:'Product cost',status:'Status',d:'Delivered',w:'On the way',c:'Canceled / returned',title:'Title',cat:'Category',amount:'Amount',who:'Withdrawn by',note:'Method / note',me:'Me',pt:'Partner',tm:'My withdrawals',tp:'Partner withdrawals',tt:'Total withdrawals',df:'Difference',exp:'Extra expenses',wd:'Withdrawals',empty:'No data yet',edit:'Edit',del:'Delete',cats:['Ads','Shipping & packing','Return shipping','Tools','Other'],set:'Settings',nm:'My name',np:'Partner name',bk:'Backup',ex:'Export JSON',im:'Import JSON',clr:'Clear all data',sure:'Sure? All data will be deleted.',nb:'New brand name',bs:'Brands summary',ec:'Expenses by category',net2:'Net',lang:'العربية',cur:'EGP',bad:'Invalid file',ren:'Rename brand'}};
+const $=s=>document.querySelector(s),uid=()=>Math.random().toString(36).slice(2,9);
+const ds=n=>{let x=new Date();x.setDate(x.getDate()-n);return x.toISOString().slice(0,10)};
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fm=n=>Number(n||0).toLocaleString('en-US',{maximumFractionDigits:0});
+function demo(){return{lang:'ar',cur:'all',period:'30',tab:'ov',names:{me:'أنا',p:'الشريك'},brands:[{id:'b1',name:'My Brand'},{id:'b2',name:'Brand 2'}],
+orders:[['#1001',250,3,1200,700,'d'],['#1002',1,5,850,480,'d'],['#1003',1,8,640,350,'w'],['#1004',2,10,980,560,'d'],['#1005',1,12,430,250,'c'],['#1006',2,14,1500,820,'w']].map(a=>({id:uid(),n:a[0],b:a[1]==1?'b1':'b2',d:ds(a[2]),s:a[3],c:a[4],st:a[5]})),
+exp:[{id:uid(),t:'Facebook Ads',k:0,a:900,d:ds(4),b:'b1'},{id:uid(),t:'Packing',k:1,a:250,d:ds(6),b:'b2'}],
+wd:[{id:uid(),w:'me',a:500,d:ds(3),n:'Instapay'},{id:uid(),w:'p',a:300,d:ds(7),n:'Cash'}],low:5,inv:[{id:uid(),n:'Product A',b:'b1',q:40,c:300,p:550},{id:uid(),n:'Product B',b:'b1',q:4,c:150,p:290},{id:uid(),n:'Product C',b:'b2',q:15,c:420,p:750}]}}
+let S;try{S=JSON.parse(localStorage.getItem('st_v1'))}catch(e){}
+if(!S||!S.orders)S=demo();S.inv=S.inv||[];S.low=S.low??5;
+let ed=null;
+const t=k=>D[S.lang][k];
+function save(){try{localStorage.setItem('st_v1',JSON.stringify(S))}catch(e){}render()}
+function inP(d){if(S.period=='all')return true;let n=(Date.now()-new Date(d))/864e5;if(S.period=='month')return d.slice(0,7)==ds(0).slice(0,7);return n<=+S.period}
+const bn=id=>(S.brands.find(b=>b.id==id)||{}).name||'-';
+function calc(){const fb=x=>S.cur=='all'||x.b==S.cur;
+const O=S.orders.filter(o=>fb(o)&&inP(o.d)),E=S.exp.filter(e=>fb(e)&&inP(e.d)),W=S.wd.filter(w=>inP(w.d));
+const sm=(a,f)=>a.reduce((s,x)=>s+(+f(x)||0),0),dl=O.filter(o=>o.st=='d'),wy=O.filter(o=>o.st=='w'),cn=O.filter(o=>o.st=='c');
+const coll=sm(dl,o=>o.s)-sm(dl,o=>o.c)-sm(E,e=>e.a),wdT=sm(W,w=>w.a);
+return{O,E,W,coll,wdT,net:coll-wdT,wy:wy.length,wyV:sm(wy,o=>o.s),cn:cn.length,cnV:sm(cn,o=>o.s),me:sm(W.filter(w=>w.w=='me'),w=>w.a),pt:sm(W.filter(w=>w.w=='p'),w=>w.a)}}
+function toggleLang(){S.lang=S.lang=='ar'?'en':'ar';save()}
+function addBrand(){const n=prompt(t('nb'));if(n&&n.trim()){const id=uid();S.brands.push({id,name:n.trim()});S.cur=id;save()}}
+function renBrand(id){const n=prompt(t('ren'),bn(id));if(n&&n.trim()){S.brands.find(b=>b.id==id).name=n.trim();save()}}
+function tab(x){S.tab=x;ed=null;save();scrollTo(0,0)}
+const opt=(arr,sel)=>arr.map(([v,l])=>`<option value="${v}"${v==sel?' selected':''}>${esc(l)}</option>`).join('');
+const bOpts=sel=>opt(S.brands.map(b=>[b.id,b.name]),sel||(S.cur!='all'?S.cur:S.brands[0].id));
+const stT={d:'s-d',w:'s-w',c:'s-c'};
+const actions=(k,id)=>`<button class="btn ghost sm" onclick="editI('${k}','${id}')">✎</button><button class="btn danger sm" onclick="delI('${k}','${id}')">✕</button>`;
+function release(o){if(o.pid&&o.st!='c'){const p=S.inv.find(x=>x.id==o.pid);if(p)p.q+=o.qty||0}}
+function delI(k,id){if(k=='orders'){const o=S.orders.find(x=>x.id==id);if(o)release(o)}S[k]=S[k].filter(x=>x.id!=id);save()}
+function editI(k,id){ed={k,id};render();$('#frm')?.scrollIntoView({behavior:'smooth',block:'center'})}
+const cur=k=>ed&&ed.k==k?S[k].find(x=>x.id==ed.id)||{}:{};
+const val=id=>document.getElementById(id).value;
+function saveI(k,o){if(ed&&ed.k==k){Object.assign(S[k].find(x=>x.id==ed.id),o)}else S[k].unshift({id:uid(),...o});ed=null;save()}
+function sExp(){if(!+val('ea'))return;saveI('exp',{t:val('et')||t('exp'),k:+val('ek'),a:+val('ea'),d:val('ed')||ds(0),b:val('eb')})}
+function sWd(){if(!+val('wa'))return;saveI('wd',{w:val('ww'),a:+val('wa'),d:val('wdt')||ds(0),n:val('wn')})}
+function cancelEd(){ed=null;render()}
+const btns=k=>`<div class="full row"><button class="btn" onclick="${k}()">${ed?t('save'):t('add')}</button>${ed?`<button class="btn ghost" onclick="cancelEd()">${t('cancel')}</button>`:''}</div>`;
+const L=(l,h)=>`<label class="row" style="display:block;font-size:12px;color:var(--m)">${l}${h}</label>`;
+function vOv(){const c=calc();return`<div class="bank"><div class="chip"></div><div class="lbl">${t('net').toUpperCase()}</div><div class="big"><small>EGP</small>${fm(c.net)}</div><div class="sub">${t('coll')}: EGP ${fm(c.coll)}</div>
+<div class="stats"><div><b>EGP ${fm(c.coll)}</b>${t('coll')}</div><div><b>${c.wy} · EGP ${fm(c.wyV)}</b>${t('way')}</div><div><b>${c.cn} · EGP ${fm(c.cnV)}</b>${t('canc')}</div><div><b>${c.O.length}</b>${t('ordN')}</div></div></div>
+<div class="grid"><div class="card"><div class="lbl">${t('tm')}</div><div class="big" style="font-size:24px">${fm(c.me)}</div></div><div class="card"><div class="lbl">${t('tp')}</div><div class="big" style="font-size:24px">${fm(c.pt)}</div></div></div>`}
+const pn=id=>(S.inv.find(p=>p.id==id)||{}).n||'';
+function vOrders(){const c=cur('orders'),O=calc().O.slice().sort((a,b)=>b.d.localeCompare(a.d)),q=c.qty||1,u=c.s!=null?c.s/q:'',uc=c.c!=null?c.c/q:'';
+return`<h2>${t('orders')}</h2><div class="card" id="frm"><div class="form">
+<div class="full lbl" style="letter-spacing:0;font-size:14px">📦 ${t('pick')}</div>
+<select id="op" class="full" onchange="onProd()"><option value="">${t('manual')}</option>${S.inv.map(p=>`<option value="${p.id}"${p.id==c.pid?' selected':''}>${esc(p.n)} — ${p.q} ${t('left')}</option>`).join('')}</select>
+<input id="on" class="full" placeholder="${t('desc')}" value="${esc(c.n)}"><button type="button" class="btn full" onclick="openScan('on')">📷 ${t('scan')}</button>
+<select id="ob">${bOpts(c.b)}</select><input id="od" type="date" value="${c.d||ds(0)}">
+<input id="oq" type="number" min="1" inputmode="numeric" placeholder="${t('qty')}" value="${c.qty||1}" oninput="updTot()">
+<input id="ou" type="number" inputmode="decimal" placeholder="${t('up')}" value="${u}" oninput="updTot()"><input id="ouc" type="number" inputmode="decimal" placeholder="${t('uc')}" value="${uc}" oninput="updTot()">
+<div class="full" id="otot" style="color:#b58cf5;font-weight:700">${t('tot')}: ${fm(c.s||0)} · ${t('totc')}: ${fm(c.c||0)}</div>
+<select id="ost" class="full">${opt([['d',t('d')],['w',t('w')],['c',t('c')]],c.st||'w')}</select>${btns('sOrder')}</div></div>
+<div class="row" style="margin:10px 0"><input id="qs" style="flex:1" placeholder="${t('srch')}" value="${esc(qS)}" oninput="qS=this.value;$('#olist').innerHTML=oList()"><button type="button" class="btn sm" onclick="openScan('qs')">📷 ${t('scanS')}</button></div><div class="card" id="olist">${oList()}</div>`}
+let qS='';
+function oList(){const O=calc().O.filter(o=>!qS||(o.n+' '+pn(o.pid)).toLowerCase().includes(qS.toLowerCase())).sort((a,b)=>b.d.localeCompare(a.d));return O.map(o=>`<div class="item"><div class="i"><b>${esc(o.n)}</b><small>${o.pid?esc(pn(o.pid))+' ×'+o.qty+' · ':''}${esc(bn(o.b))} · ${o.d}</small></div><div class="amt">${fm(o.s)}<small style="display:block;color:var(--m);font-weight:400">-${fm(o.c)}</small></div><button class="tag ${stT[o.st]}" onclick="cyc('${o.id}')">${t(o.st)}</button>${actions('orders',o.id)}</div>`).join('')||`<div class="empty">${t('empty')}</div>`}
+function onProd(){const p=S.inv.find(x=>x.id==val('op'));if(p){$('#ob').value=p.b;$('#ou').value=p.p;$('#ouc').value=p.c;if(!+val('oq'))$('#oq').value=1;if(!val('on'))$('#on').value=p.n}updTot()}
+function updTot(){const q=Math.max(1,+val('oq')||1);$('#otot').textContent=`${t('tot')}: ${fm((+val('ou')||0)*q)} · ${t('totc')}: ${fm((+val('ouc')||0)*q)}`}
+function sOrder(){const n=val('on').trim(),pid=val('op'),q=Math.max(1,Math.floor(+val('oq'))||1),u=+val('ou')||0,uc=+val('ouc')||0,st=val('ost');if(!u&&!n)return;
+const old=ed&&ed.k=='orders'?S.orders.find(x=>x.id==ed.id):null,p=S.inv.find(x=>x.id==pid);
+if(p&&st!='c'){let av=p.q;if(old&&old.pid==pid&&old.st!='c')av+=old.qty||0;if(q>av){alert(t('nostock')+av);return}}
+if(old)release(old);if(p&&st!='c')p.q-=q;
+saveI('orders',{n:n||pn(pid),b:val('ob'),d:val('od')||ds(0),s:u*q,c:uc*q,st,pid:p?pid:'',qty:q})}
+function cyc(id){const o=S.orders.find(x=>x.id==id),ns={d:'c',c:'w',w:'d'}[o.st];
+if(o.st=='c'){const p=S.inv.find(x=>x.id==o.pid);if(p){if((o.qty||0)>p.q){alert(t('nostock')+p.q);return}p.q-=o.qty}}else if(ns=='c')release(o);
+o.st=ns;save()}
+function vInv(){const c=cur('inv'),P=S.inv.filter(p=>S.cur=='all'||p.b==S.cur),sv=P.reduce((a,p)=>a+p.q*p.c,0),lw=P.filter(p=>p.q<=S.low);
+return`<h2>${t('inv')}</h2><div class="grid"><div class="card"><div class="lbl">${t('sval')}</div><b style="font-size:22px">EGP ${fm(sv)}</b></div><div class="card"><div class="lbl">${t('lowc')}</div><b style="font-size:22px;color:${lw.length?'var(--er)':'var(--ok)'}">${lw.length}</b></div></div>
+${lw.length?`<div class="card" style="border-color:var(--er);background:#ff5a5f14">⚠️ ${t('lowc')}: ${lw.map(p=>esc(p.n)+' ('+p.q+')').join(' ، ')}</div>`:''}
+<div class="card" id="frm"><div class="form"><input id="in" class="full" placeholder="${t('pname')}" value="${esc(c.n)}"><select id="ib" class="full">${bOpts(c.b)}</select>
+<input id="iq" type="number" inputmode="numeric" placeholder="${t('qty')}" value="${c.q??''}"><input id="ic" type="number" inputmode="decimal" placeholder="${t('uc')}" value="${c.c??''}"><input id="ip" type="number" inputmode="decimal" placeholder="${t('up')}" value="${c.p??''}">${btns('sInv')}</div></div>
+<div class="card">${P.map(p=>`<div class="item"><div class="i"><b>${esc(p.n)}</b><small>${esc(bn(p.b))} · ${t('uc')} ${fm(p.c)} · ${t('up')} ${fm(p.p)}</small></div><span class="tag ${p.q<=0?'s-c':p.q<=S.low?'s-w':'s-d'}">${p.q<=0?t('out'):p.q}</span><button class="btn ghost sm" onclick="addSt('${p.id}')">${t('addst')}</button>${actions('inv',p.id)}</div>`).join('')||`<div class="empty">${t('empty')}</div>`}</div>`}
+function sInv(){const n=val('in').trim();if(!n)return;saveI('inv',{n,b:val('ib'),q:Math.max(0,+val('iq')||0),c:+val('ic')||0,p:+val('ip')||0})}
+function addSt(id){const n=+prompt(t('addq'));if(n){const p=S.inv.find(x=>x.id==id);p.q=Math.max(0,p.q+n);save()}}
+function vMoney(){const c=calc(),e=cur('exp'),w=cur('wd'),k=t('cats');
+return`<h2>${t('exp')}</h2><div class="card" id="frm"><div class="form">
+<input id="et" class="full" placeholder="${t('title')}" value="${esc(e.t)}"><select id="ek">${opt(k.map((x,i)=>[i,x]),e.k??0)}</select><select id="eb">${bOpts(e.b)}</select>
+<input id="ea" type="number" inputmode="decimal" placeholder="${t('amount')}" value="${e.a??''}"><input id="ed" type="date" value="${e.d||ds(0)}">${btns('sExp')}</div></div>
+<div class="card">${c.E.map(x=>`<div class="item"><div class="i"><b>${esc(x.t)}</b><small>${esc(k[x.k]||'')} · ${esc(bn(x.b))} · ${x.d}</small></div><div class="amt">-${fm(x.a)}</div>${actions('exp',x.id)}</div>`).join('')||`<div class="empty">${t('empty')}</div>`}</div>
+<h2>${t('wd')}</h2><div class="grid"><div class="card"><div class="lbl">${t('tm')}</div><b style="font-size:20px">${fm(c.me)}</b></div><div class="card"><div class="lbl">${t('tp')}</div><b style="font-size:20px">${fm(c.pt)}</b></div><div class="card"><div class="lbl">${t('tt')}</div><b style="font-size:20px">${fm(c.wdT)}</b></div><div class="card"><div class="lbl">${t('df')}</div><b style="font-size:20px">${fm(Math.abs(c.me-c.pt))}</b></div></div>
+<div class="card" id="frm2"><div class="form"><select id="ww">${opt([['me',S.names.me],['p',S.names.p]],w.w||'me')}</select><input id="wdt" type="date" value="${w.d||ds(0)}">
+<input id="wa" type="number" inputmode="decimal" placeholder="${t('amount')}" value="${w.a??''}"><input id="wn" placeholder="${t('note')}" value="${esc(w.n)}">${btns('sWd')}</div></div>
+<div class="card">${c.W.slice().sort((a,b)=>b.d.localeCompare(a.d)).map(x=>`<div class="item"><div class="i"><b>${esc(x.w=='me'?S.names.me:S.names.p)}</b><small>${esc(x.n)} · ${x.d}</small></div><div class="amt">-${fm(x.a)}</div>${actions('wd',x.id)}</div>`).join('')||`<div class="empty">${t('empty')}</div>`}</div>`}
+function vMore(){const k=t('cats'),by={};S.exp.filter(e=>inP(e.d)&&(S.cur=='all'||e.b==S.cur)).forEach(e=>by[e.k]=(by[e.k]||0)+e.a);const mx=Math.max(1,...Object.values(by));
+const rows=S.brands.map(b=>{const O=S.orders.filter(o=>o.b==b.id&&inP(o.d)&&o.st=='d'),E=S.exp.filter(e=>e.b==b.id&&inP(e.d));const s=O.reduce((a,o)=>a+o.s,0),c=O.reduce((a,o)=>a+o.c,0),x=E.reduce((a,e)=>a+e.a,0);
+return`<tr><td>${esc(b.name)} <a href="#" onclick="renBrand('${b.id}');return false">✎</a></td><td>${fm(s)}</td><td>${fm(c)}</td><td>${fm(x)}</td><td><b>${fm(s-c-x)}</b></td></tr>`}).join('');
+return`<h2>${t('bs')}</h2><div class="card" style="overflow-x:auto"><table><tr><th></th><th>${t('sales')}</th><th>${t('cost')}</th><th>${t('exp')}</th><th>${t('net2')}</th></tr>${rows}</table></div>
+<h2>${t('ec')}</h2><div class="card">${Object.keys(by).map(i=>`<div style="margin-bottom:10px">${esc(k[i]||'')}: <b>${fm(by[i])}</b><div class="bar" style="width:${by[i]/mx*100}%"></div></div>`).join('')||`<div class="empty">${t('empty')}</div>`}</div>
+<h2>${t('set')}</h2><div class="card"><div class="form"><input placeholder="${t('nm')}" value="${esc(S.names.me)}" onchange="S.names.me=this.value;save()"><input placeholder="${t('np')}" value="${esc(S.names.p)}" onchange="S.names.p=this.value;save()"><label class="full" style="grid-column:1/-1;font-size:12px;color:var(--m)">${t('thr')}</label><input type="number" min="0" value="${S.low}" onchange="S.low=+this.value||0;save()"></div></div>
+<h2>${t('bk')}</h2><div class="card row"><button class="btn" onclick="exportJ()">${t('ex')}</button><button class="btn ghost" onclick="$('#imp').click()">${t('im')}</button><button class="btn danger" onclick="clr()">${t('clr')}</button></div>`}
+function exportJ(){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(S,null,1)],{type:'application/json'}));a.download='scaletrick-backup-'+ds(0)+'.json';a.click()}
+$('#imp').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const j=JSON.parse(r.result);if(!j.orders||!j.exp||!j.wd||!j.brands)throw 0;S={...demo(),inv:[],low:5,...j};save()}catch(x){alert(t('bad'))}};r.readAsText(f);e.target.value=''};
+function clr(){if(confirm(t('sure'))){S={lang:S.lang,cur:'b1',period:'30',tab:'ov',names:S.names,brands:[{id:'b1',name:'My Brand'}],orders:[],exp:[],wd:[],inv:[],low:S.low};save()}}
+function render(){document.documentElement.lang=S.lang;document.documentElement.dir=S.lang=='ar'?'rtl':'ltr';
+$('#lg').textContent=t('lang');
+$('#brand').innerHTML=opt([['all',t('all')],...S.brands.map(b=>[b.id,b.name])],S.cur);
+$('#per').innerHTML=opt([['7',t('p7')],['30',t('p30')],['month',t('pm')],['all',t('pa')]],S.period);
+const tabs=[['ov','▦',t('ov')],['orders','🧾',t('orders')],['inv','📦',t('inv')],['money','💸',t('money')],['more','📈',t('more')]];
+$('#nav').innerHTML=tabs.map(x=>`<button class="${S.tab==x[0]?'on':''}" onclick="tab('${x[0]}')"><span>${x[1]}</span>${x[2]}</button>`).join('');
+$('#app').innerHTML={ov:vOv,orders:vOrders,inv:vInv,money:vMoney,more:vMore}[S.tab]()}
+
+const LIB={qr:'https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js',ocr:'https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js'};
+const lp={};function loadLib(k){return lp[k]||(lp[k]=new Promise((res,rej)=>{const e=document.createElement('script');e.src=LIB[k];e.onload=res;e.onerror=()=>{delete lp[k];rej(new Error('load'))};document.head.appendChild(e)}))}
+let qr=null,scT='on';
+const ss=m=>{const e=$('#scs');if(e)e.textContent=m};
+function toast(m){const d=$('#toast');d.textContent=m;d.style.display='block';clearTimeout(toast.h);toast.h=setTimeout(()=>d.style.display='none',3500)}
+function openScan(id){scT=id;const risky=location.protocol=='file:'||!window.isSecureContext;
+$('#scm').innerHTML=`<div class="card" style="width:100%;max-width:440px;max-height:94vh;overflow:auto;margin:0"><div class="row"><b style="flex:1">📷 ${t('scanS')}</b><button class="btn danger sm" onclick="closeScan()">✕ ${t('cls')}</button></div>
+<div id="warn" style="display:${risky?'block':'none'};background:#ffb02022;border:1px solid #ffb02066;color:#ffcf70;border-radius:12px;padding:10px;margin-top:10px;font-size:13px">${t('scWarn')}</div>
+<div id="rdr" style="width:100%;min-height:180px;margin:10px 0;border-radius:12px;overflow:hidden;background:#000"></div>
+<select id="cams" onchange="startScan(this.value)" style="width:100%;display:none;margin-bottom:8px"></select>
+<div id="scs" style="color:var(--m);font-size:13px;margin-bottom:8px"></div>
+<div class="row"><label class="btn ghost sm" style="cursor:pointer">${t('upl')}<input type="file" accept="image/*" hidden onchange="onScf(event)"></label><button class="btn ghost sm" onclick="startScan()">${t('rst')}</button></div>
+<div id="cand" class="row" style="margin:8px 0"></div>
+<div style="color:var(--m);font-size:12px;margin:8px 0 4px">${t('scMan')}</div><div class="row"><input id="scv" style="flex:1" dir="ltr"><button class="btn sm" onclick="fillVal($('#scv').value)">✓</button></div></div>`;
+$('#scm').style.display='flex';startScan()}
+async function stopQr(){if(qr){try{if(qr.isScanning)await qr.stop();qr.clear()}catch(e){}qr=null}}
+async function closeScan(){await stopQr();$('#scm').style.display='none';$('#scm').innerHTML=''}
+async function startScan(camId){ss(t('scLoad'));await stopQr();
+try{await loadLib('qr');if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)throw 0;
+const cams=await Html5Qrcode.getCameras();if(!cams.length)throw 0;const sel=$('#cams');
+if(!camId){sel.innerHTML=cams.map((c,i)=>`<option value="${c.id}">${esc(c.label||'Camera '+(i+1))}</option>`).join('');const b=cams.find(c=>/back|rear|environment|خلف/i.test(c.label));camId=(b||cams[cams.length-1]).id;sel.value=camId}
+sel.style.display=cams.length>1?'block':'none';
+qr=new Html5Qrcode('rdr');await qr.start(camId,{fps:10,qrbox:{width:260,height:160}},x=>fillVal(x),()=>{});ss(t('scAim'))}
+catch(e){const w=$('#warn');if(w)w.style.display='block';ss(t('scFail'))}}
+async function fillVal(v){v=String(v||'').trim();if(!v)return;await closeScan();const el=document.getElementById(scT);if(el){el.value=v;el.dispatchEvent(new Event('input'));el.focus()}toast(t('scOk')+' '+v)}
+async function onScf(e){const f=e.target.files[0];e.target.value='';if(!f)return;await stopQr();ss(t('scRd'));
+try{await loadLib('qr');const q=new Html5Qrcode('rdr2');const r=await q.scanFile(f,false);try{q.clear()}catch(x){}return fillVal(r)}catch(x){}
+try{ss(t('ocrRun'));await loadLib('ocr');const r=await Tesseract.recognize(f,'eng');const m=(r.data.text||'').toUpperCase().match(/[A-Z0-9][A-Z0-9-]{5,}/g)||[];
+const c=[...new Set(m)].filter(x=>/\d/.test(x)).sort((a,b)=>b.length-a.length).slice(0,6);
+$('#cand').innerHTML=c.map(x=>`<button class="btn ghost sm" onclick="fillVal('${x}')">${x}</button>`).join('');ss(c.length?t('pickc'):t('noc'))}catch(x){ss(t('scFail'))}}
+render();
+</script>
+</body>
+</html>
