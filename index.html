@@ -22,13 +22,13 @@ select option{background:#1f1b2e}
 main{max-width:760px;margin:0 auto;padding:14px}
 h2{font-size:20px;margin:18px 0 10px}
 .card{background:var(--c);border:1px solid var(--b);border-radius:18px;padding:14px;margin-bottom:12px}
-.bank{background:linear-gradient(135deg,#8a3fe0,#4a0e9a 60%,#2d0a63);border-radius:22px;padding:18px;box-shadow:0 20px 40px #5b0fa844;position:relative;overflow:hidden;direction:ltr;text-align:left}
+.bank{--g:linear-gradient(135deg,#8a3fe0,#4a0e9a 60%,#2d0a63);background:radial-gradient(circle at 92% 0%,#ffffff38,transparent 42%),radial-gradient(circle at 0% 100%,#00000070,transparent 55%),var(--g);border:1px solid #ffffff30;border-radius:24px;padding:18px;box-shadow:0 34px 44px -22px #5b0fa8cc,0 14px 26px #000a,inset 0 1px 0 #ffffff50,inset 0 -3px 8px #0007;position:relative;direction:var(--dir,ltr);text-align:start;flex:0 0 92%;scroll-snap-align:start}
 .bank:before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(135deg,#ffffff08 0 2px,transparent 2px 8px)}
 .bank>*{position:relative}
 .lbl{font-size:12px;letter-spacing:.14em;opacity:.85;font-weight:600}
 .big{font-size:40px;font-weight:800;margin:4px 0}
 .big small{font-size:18px;font-weight:500;opacity:.8;margin-right:6px}
-.chip{width:46px;height:34px;border-radius:7px;background:linear-gradient(135deg,#ffe27a,#c8921a);position:absolute;right:0;top:0}
+.chip{width:46px;height:34px;border-radius:7px;background:linear-gradient(135deg,#ffe27a,#c8921a);position:absolute;inset-inline-end:16px;top:16px}
 .sub{color:#8ff0cf;font-size:13px;font-weight:600;margin-bottom:12px}
 .stats{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
 .stats div{background:#ffffff1c;border-radius:12px;padding:9px 11px;font-size:12px}
@@ -52,6 +52,29 @@ nav{position:fixed;bottom:0;inset-inline:0;background:#12101a;border-top:1px sol
 nav button{background:none;border:0;color:var(--m);display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;padding:6px 3px;border-radius:14px;cursor:pointer;flex:1}
 nav button span{font-size:20px}
 nav button.on{color:#fff;background:#7b2fd033}
+.cs{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;direction:ltr;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.cs::-webkit-scrollbar{display:none}
+.bank.c2{--g:linear-gradient(135deg,#5b3fe0,#2d1b8a 60%,#1a0f55)}
+.bank.c3{--g:linear-gradient(135deg,#b13fc0,#6a1b8a 60%,#3a0f55)}
+.bank.c4{--g:linear-gradient(135deg,#6a2fd0,#2a1070 60%,#12063a)}
+.dots2{display:flex;justify-content:center;align-items:center;gap:10px;margin:12px 0 4px}
+.dots2 span{width:8px;height:8px;border-radius:4px;background:#ffffff33;transition:.3s;cursor:pointer}
+.dots2 span.on{width:30px;background:#b58cf5}
+.rw{display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid #ffffff26;font-size:15px}
+.rw b{font-size:20px}
+.dt{display:inline-block;width:10px;height:10px;border-radius:50%;margin-inline-end:8px}
+input[type=checkbox]{width:auto}
+.cs{position:relative;padding:16px 6px 34px;margin-bottom:-18px}
+.bank{transform-style:preserve-3d;will-change:transform;transform:perspective(900px) rotateY(calc(var(--sy,0)*1deg + var(--ry,0)*1deg)) rotateX(calc(var(--rx,0)*1deg)) scale(var(--sc,1));transition:transform .18s ease-out;touch-action:pan-x pan-y}
+.bank:before{border-radius:inherit}
+.bank:after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:radial-gradient(circle at var(--gx,30%) var(--gy,0%),#ffffff3a,transparent 50%);mix-blend-mode:soft-light}
+.bank .lbl,.bank .big{transform:translateZ(28px);text-shadow:0 6px 14px #0006}
+.bank .sub{transform:translateZ(18px)}
+.bank .stats div,.bank .rw{transform:translateZ(14px)}
+.bank .stats div{background:#ffffff1f;border:1px solid #ffffff26;backdrop-filter:blur(6px);box-shadow:0 8px 16px #0004,inset 0 1px 0 #ffffff30}
+.bank .stats div:first-child{border:1px solid #ffffff40}
+.chip{transform:translateZ(36px);background:repeating-linear-gradient(90deg,transparent 0 11px,#0003 11px 12px),linear-gradient(135deg,#fff0a8,#d9a21e 60%,#a8740e);box-shadow:0 6px 12px #0006,inset 0 0 0 1px #0003,inset 0 2px 4px #fff9}
+@media (prefers-reduced-motion:reduce){.bank{transition:none}}
 </style>
 </head>
 <body>
@@ -72,18 +95,18 @@ nav button.on{color:#fff;background:#7b2fd033}
 <div id="rdr2" style="display:none"></div>
 <script>
 const D={
-ar:{scan:'مسح رقم الشحنة بالكاميرا (Scan Tracking)',scanS:'مسح بالكاميرا',srch:'بحث في الطلبات (رقم / اسم)',scWarn:'⚠️ المتصفحات غالباً لا تسمح بالكاميرا إلا عبر HTTPS أو localhost. لو فتحت الملف محلياً ولم تعمل الكاميرا، ارفع صورة البوليصة من المعرض/الجهاز أو اكتب الرقم يدوياً.',upl:'🖼️ رفع صورة البوليصة',rst:'🔄 تشغيل الكاميرا',cls:'إغلاق الكاميرا',scLoad:'جارٍ تشغيل الكاميرا...',scAim:'وجّه الكاميرا نحو الباركود أو رمز QR',scFail:'تعذر تشغيل الكاميرا أو قراءة الرقم. جرّب رفع صورة أو اكتب الرقم يدوياً.',scOk:'تم التقاط الرقم:',scRd:'جارٍ قراءة الصورة...',ocrRun:'جارٍ استخراج الأرقام من الصورة (OCR)...',pickc:'اختر الرقم الصحيح أدناه أو اكتبه يدوياً',noc:'لم يُعثر على رقم واضح. اكتبه يدوياً.',scMan:'أو اكتب الرقم يدوياً',inv:'المخزن',pname:'اسم المنتج',qty:'الكمية',uc:'التكلفة للوحدة',up:'سعر البيع للوحدة',addst:'+ رصيد',sval:'إجمالي قيمة المخزون',lowc:'مخزون منخفض',out:'نفد',pick:'اختيار من المخزن (Select from Stock)',manual:'— طلب يدوي بدون منتج —',nostock:'الكمية المطلوبة أكبر من المتاح في المخزن. المتاح: ',tot:'إجمالي الطلب',totc:'إجمالي التكلفة',thr:'حد تنبيه انخفاض المخزون',addq:'الكمية المضافة للمخزن؟',left:'متاح',ov:'نظرة عامة',orders:'الطلبات',money:'المصاريف والسحب',more:'التقارير',net:'صافي الربح المتبقي',coll:'الربح قبل المسحوبات',way:'في الطريق',canc:'إلغاءات ومرتجعات',ordN:'إجمالي الطلبات',all:'كل البراندات',p7:'7 أيام',p30:'30 يوم',pm:'هذا الشهر',pa:'الكل',add:'إضافة',save:'حفظ',cancel:'إلغاء',desc:'رقم الشحنة / رقم الطلب',date:'التاريخ',sales:'قيمة المبيعات',cost:'تكلفة المنتج',status:'الحالة',d:'تم التسليم',w:'في الطريق',c:'ملغي / مرتجع',title:'العنوان',cat:'الفئة',amount:'المبلغ',who:'الساحب',note:'طريقة السحب / ملاحظة',me:'أنا',pt:'الشريك',tm:'إجمالي مسحوباتي',tp:'مسحوبات الشريك',tt:'إجمالي المسحوبات',df:'الفرق بين الطرفين',exp:'المصاريف الإضافية',wd:'المسحوبات',empty:'لا توجد بيانات',edit:'تعديل',del:'حذف',cats:['إعلانات','شحن وتغليف','مرتجعات شحن','أدوات','أخرى'],set:'الإعدادات',nm:'اسمي',np:'اسم الشريك',bk:'نسخة احتياطية',ex:'تصدير JSON',im:'استيراد JSON',clr:'مسح كل البيانات',sure:'متأكد؟ سيتم حذف كل البيانات.',nb:'اسم البراند الجديد',bs:'ملخص البراندات',ec:'المصاريف حسب الفئة',net2:'الصافي',lang:'English',cur:'ج.م',bad:'ملف غير صالح',ren:'تعديل اسم البراند'},
-en:{scan:'Scan Tracking (camera)',scanS:'Scan',srch:'Search orders (number / name)',scWarn:'⚠️ Browsers usually allow the camera only over HTTPS or localhost. If you opened this file locally and the camera fails, upload a photo of the waybill from your gallery/device or type the number manually.',upl:'🖼️ Upload waybill photo',rst:'🔄 Start camera',cls:'Close camera',scLoad:'Starting camera...',scAim:'Point the camera at the barcode or QR code',scFail:'Could not start the camera or read the number. Try uploading a photo or type it manually.',scOk:'Captured:',scRd:'Reading image...',ocrRun:'Extracting numbers from image (OCR)...',pickc:'Pick the right number below or type it manually',noc:'No clear number found. Type it manually.',scMan:'Or type the number manually',inv:'Stock',pname:'Product name',qty:'Quantity',uc:'Unit cost',up:'Unit price',addst:'+ Stock',sval:'Total stock value',lowc:'Low stock',out:'Out',pick:'Select from Stock',manual:'— Manual order, no product —',nostock:'Requested quantity exceeds stock. Available: ',tot:'Order total',totc:'Total cost',thr:'Low-stock alert level',addq:'Quantity to add?',left:'left',ov:'Overview',orders:'Orders',money:'Expenses & Withdrawals',more:'Analytics',net:'NET PROFIT AVAILABLE',coll:'Collected profit',way:'On the way',canc:'Cancels & returns',ordN:'Orders',all:'All brands',p7:'7 days',p30:'30 days',pm:'This month',pa:'All time',add:'Add',save:'Save',cancel:'Cancel',desc:'Tracking # / Order #',date:'Date',sales:'Sales amount',cost:'Product cost',status:'Status',d:'Delivered',w:'On the way',c:'Canceled / returned',title:'Title',cat:'Category',amount:'Amount',who:'Withdrawn by',note:'Method / note',me:'Me',pt:'Partner',tm:'My withdrawals',tp:'Partner withdrawals',tt:'Total withdrawals',df:'Difference',exp:'Extra expenses',wd:'Withdrawals',empty:'No data yet',edit:'Edit',del:'Delete',cats:['Ads','Shipping & packing','Return shipping','Tools','Other'],set:'Settings',nm:'My name',np:'Partner name',bk:'Backup',ex:'Export JSON',im:'Import JSON',clr:'Clear all data',sure:'Sure? All data will be deleted.',nb:'New brand name',bs:'Brands summary',ec:'Expenses by category',net2:'Net',lang:'العربية',cur:'EGP',bad:'Invalid file',ren:'Rename brand'}};
+ar:{cn:{ads:'إعلانات',tools:'أدوات',pack:'تغليف',ship:'شحن',goods:'بضاعة',gship:'شحن بضاعة'},sumC:'الملخص المالي',shipC:'الشحنات والتحصيل',delv:'تم تسليمها',ret:'تم إرجاعها',costC:'المصاريف والتكاليف',shipE:'مصاريف الشحن',gshipE:'مصاريف شحن البضاعة',packE:'مصاريف التغليف',cogsE:'تكلفة البضائع (طلبات مسلّمة)',goodsE:'مشتريات البضاعة',advT:'إعلانات وأدوات',totE:'إجمالي المصاريف الإضافية',stockC:'ثمن إجمالي البضاعة التي عندي',pcs:'إجمالي القطع',prods:'عدد المنتجات',recvLbl:'تم الاستلام / إضافة للمخزون',recvBtn:'تم الاستلام',inStock:'✓ مضاف للمخزون',gpick:'اختر منتجاً من المخزن',kpi:'مؤشرات الأداء',kDel:'نسبة التسليم',kRet:'نسبة المرتجعات',kMar:'هامش الربح الصافي',kAd:'متوسط تكلفة الإعلان / طلب',chTrend:'المبيعات والأرباح عبر الوقت',chExp:'المصاريف والمسحوبات عبر الوقت',chSt:'توزيع حالات الشحنات',chCat:'توزيع المصاريف حسب الفئة',chAds:'مصروفات الإعلانات حسب المنصة',salesS:'المبيعات',prof:'الربح',chErr:'تعذر تحميل مكتبة الرسوم البيانية (تحتاج اتصال إنترنت).',cogsT:'خصم تكلفة الطلبات المُسلّمة من الربح (ألغِ التفعيل إذا كنت تسجّل مشتريات البضاعة كمصروف حتى لا تُحسب التكلفة مرتين)',scan:'مسح رقم الشحنة بالكاميرا (Scan Tracking)',scanS:'مسح بالكاميرا',srch:'بحث في الطلبات (رقم / اسم)',scWarn:'⚠️ المتصفحات غالباً لا تسمح بالكاميرا إلا عبر HTTPS أو localhost. لو فتحت الملف محلياً ولم تعمل الكاميرا، ارفع صورة البوليصة من المعرض/الجهاز أو اكتب الرقم يدوياً.',upl:'🖼️ رفع صورة البوليصة',rst:'🔄 تشغيل الكاميرا',cls:'إغلاق الكاميرا',scLoad:'جارٍ تشغيل الكاميرا...',scAim:'وجّه الكاميرا نحو الباركود أو رمز QR',scFail:'تعذر تشغيل الكاميرا أو قراءة الرقم. جرّب رفع صورة أو اكتب الرقم يدوياً.',scOk:'تم التقاط الرقم:',scRd:'جارٍ قراءة الصورة...',ocrRun:'جارٍ استخراج الأرقام من الصورة (OCR)...',pickc:'اختر الرقم الصحيح أدناه أو اكتبه يدوياً',noc:'لم يُعثر على رقم واضح. اكتبه يدوياً.',scMan:'أو اكتب الرقم يدوياً',inv:'المخزن',pname:'اسم المنتج',qty:'الكمية',uc:'التكلفة للوحدة',up:'سعر البيع للوحدة',addst:'+ رصيد',sval:'إجمالي قيمة المخزون',lowc:'مخزون منخفض',out:'نفد',pick:'اختيار من المخزن (Select from Stock)',manual:'— طلب يدوي بدون منتج —',nostock:'الكمية المطلوبة أكبر من المتاح في المخزن. المتاح: ',tot:'إجمالي الطلب',totc:'إجمالي التكلفة',thr:'حد تنبيه انخفاض المخزون',addq:'الكمية المضافة للمخزن؟',left:'متاح',ov:'نظرة عامة',orders:'الطلبات',money:'المصاريف والسحب',more:'الإعدادات',net:'صافي الربح المتبقي',coll:'الربح قبل المسحوبات',way:'في الطريق',canc:'إلغاءات ومرتجعات',ordN:'إجمالي الطلبات',all:'كل البراندات',p7:'7 أيام',p30:'30 يوم',pm:'هذا الشهر',pa:'الكل',add:'إضافة',save:'حفظ',cancel:'إلغاء',desc:'رقم الشحنة / رقم الطلب',date:'التاريخ',sales:'قيمة المبيعات',cost:'تكلفة المنتج',status:'الحالة',d:'تم التسليم',w:'في الطريق',c:'ملغي / مرتجع',title:'العنوان',cat:'الفئة',amount:'المبلغ',who:'الساحب',note:'طريقة السحب / ملاحظة',me:'أنا',pt:'الشريك',tm:'إجمالي مسحوباتي',tp:'مسحوبات الشريك',tt:'إجمالي المسحوبات',df:'الفرق بين الطرفين',exp:'المصاريف الإضافية',wd:'المسحوبات',empty:'لا توجد بيانات',edit:'تعديل',del:'حذف',cats:['إعلانات','شحن وتغليف','مرتجعات شحن','أدوات','أخرى'],set:'الإعدادات',nm:'اسمي',np:'اسم الشريك',bk:'نسخة احتياطية',ex:'تصدير JSON',im:'استيراد JSON',clr:'مسح كل البيانات',sure:'متأكد؟ سيتم حذف كل البيانات.',nb:'اسم البراند الجديد',bs:'ملخص البراندات',ec:'المصاريف حسب الفئة',net2:'الصافي',lang:'English',cur:'ج.م',bad:'ملف غير صالح',ren:'تعديل اسم البراند'},
+en:{cn:{ads:'Ads',tools:'Tools',pack:'Packaging',ship:'Shipping',goods:'Goods',gship:'Goods shipping'},sumC:'Financial summary',shipC:'Shipments & collection',delv:'Delivered',ret:'Returned',costC:'Expenses & costs',shipE:'Shipping expenses',gshipE:'Goods shipping',packE:'Packaging expenses',cogsE:'Cost of goods (delivered orders)',goodsE:'Goods purchases',advT:'Ads & tools',totE:'Total extra expenses',stockC:'Value of goods I hold',pcs:'Total pieces',prods:'Products',recvLbl:'Received / add to stock',recvBtn:'Mark received',inStock:'✓ Added to stock',gpick:'Pick a product from stock',kpi:'Key metrics',kDel:'Delivery rate',kRet:'Return rate',kMar:'Net profit margin',kAd:'Avg. ad cost / order',chTrend:'Sales & profit over time',chExp:'Expenses & withdrawals over time',chSt:'Shipment status split',chCat:'Expenses by category',chAds:'Ad spend by platform',salesS:'Sales',prof:'Profit',chErr:'Could not load the charts library (internet required).',cogsT:'Deduct cost of delivered orders from profit (turn off if you record goods purchases as expenses, to avoid counting cost twice)',scan:'Scan Tracking (camera)',scanS:'Scan',srch:'Search orders (number / name)',scWarn:'⚠️ Browsers usually allow the camera only over HTTPS or localhost. If you opened this file locally and the camera fails, upload a photo of the waybill from your gallery/device or type the number manually.',upl:'🖼️ Upload waybill photo',rst:'🔄 Start camera',cls:'Close camera',scLoad:'Starting camera...',scAim:'Point the camera at the barcode or QR code',scFail:'Could not start the camera or read the number. Try uploading a photo or type it manually.',scOk:'Captured:',scRd:'Reading image...',ocrRun:'Extracting numbers from image (OCR)...',pickc:'Pick the right number below or type it manually',noc:'No clear number found. Type it manually.',scMan:'Or type the number manually',inv:'Stock',pname:'Product name',qty:'Quantity',uc:'Unit cost',up:'Unit price',addst:'+ Stock',sval:'Total stock value',lowc:'Low stock',out:'Out',pick:'Select from Stock',manual:'— Manual order, no product —',nostock:'Requested quantity exceeds stock. Available: ',tot:'Order total',totc:'Total cost',thr:'Low-stock alert level',addq:'Quantity to add?',left:'left',ov:'Overview',orders:'Orders',money:'Expenses & Withdrawals',more:'Settings',net:'NET PROFIT AVAILABLE',coll:'Collected profit',way:'On the way',canc:'Cancels & returns',ordN:'Orders',all:'All brands',p7:'7 days',p30:'30 days',pm:'This month',pa:'All time',add:'Add',save:'Save',cancel:'Cancel',desc:'Tracking # / Order #',date:'Date',sales:'Sales amount',cost:'Product cost',status:'Status',d:'Delivered',w:'On the way',c:'Canceled / returned',title:'Title',cat:'Category',amount:'Amount',who:'Withdrawn by',note:'Method / note',me:'Me',pt:'Partner',tm:'My withdrawals',tp:'Partner withdrawals',tt:'Total withdrawals',df:'Difference',exp:'Extra expenses',wd:'Withdrawals',empty:'No data yet',edit:'Edit',del:'Delete',cats:['Ads','Shipping & packing','Return shipping','Tools','Other'],set:'Settings',nm:'My name',np:'Partner name',bk:'Backup',ex:'Export JSON',im:'Import JSON',clr:'Clear all data',sure:'Sure? All data will be deleted.',nb:'New brand name',bs:'Brands summary',ec:'Expenses by category',net2:'Net',lang:'العربية',cur:'EGP',bad:'Invalid file',ren:'Rename brand'}};
 const $=s=>document.querySelector(s),uid=()=>Math.random().toString(36).slice(2,9);
 const ds=n=>{let x=new Date();x.setDate(x.getDate()-n);return x.toISOString().slice(0,10)};
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fm=n=>Number(n||0).toLocaleString('en-US',{maximumFractionDigits:0});
 function demo(){return{lang:'ar',cur:'all',period:'30',tab:'ov',names:{me:'أنا',p:'الشريك'},brands:[{id:'b1',name:'My Brand'},{id:'b2',name:'Brand 2'}],
 orders:[['#1001',250,3,1200,700,'d'],['#1002',1,5,850,480,'d'],['#1003',1,8,640,350,'w'],['#1004',2,10,980,560,'d'],['#1005',1,12,430,250,'c'],['#1006',2,14,1500,820,'w']].map(a=>({id:uid(),n:a[0],b:a[1]==1?'b1':'b2',d:ds(a[2]),s:a[3],c:a[4],st:a[5]})),
-exp:[{id:uid(),t:'Facebook Ads',k:0,a:900,d:ds(4),b:'b1'},{id:uid(),t:'Packing',k:1,a:250,d:ds(6),b:'b2'}],
+exp:[{id:uid(),t:'Meta Ads',k:'ads',pl:'meta',a:900,d:ds(4),b:'b1'},{id:uid(),t:'TikTok Ads',k:'ads',pl:'tiktok',a:600,d:ds(9),b:'b1'},{id:uid(),t:'Packing',k:'pack',a:250,d:ds(6),b:'b2'},{id:uid(),t:'Shipping',k:'ship',a:320,d:ds(5),b:'b1'},{id:uid(),t:'Goods shipping',k:'gship',a:150,d:ds(11),b:'b2'}],
 wd:[{id:uid(),w:'me',a:500,d:ds(3),n:'Instapay'},{id:uid(),w:'p',a:300,d:ds(7),n:'Cash'}],low:5,inv:[{id:uid(),n:'Product A',b:'b1',q:40,c:300,p:550},{id:uid(),n:'Product B',b:'b1',q:4,c:150,p:290},{id:uid(),n:'Product C',b:'b2',q:15,c:420,p:750}]}}
 let S;try{S=JSON.parse(localStorage.getItem('st_v1'))}catch(e){}
-if(!S||!S.orders)S=demo();S.inv=S.inv||[];S.low=S.low??5;
+if(!S||!S.orders)S=demo();mig();
 let ed=null;
 const t=k=>D[S.lang][k];
 function save(){try{localStorage.setItem('st_v1',JSON.stringify(S))}catch(e){}render()}
@@ -92,8 +115,10 @@ const bn=id=>(S.brands.find(b=>b.id==id)||{}).name||'-';
 function calc(){const fb=x=>S.cur=='all'||x.b==S.cur;
 const O=S.orders.filter(o=>fb(o)&&inP(o.d)),E=S.exp.filter(e=>fb(e)&&inP(e.d)),W=S.wd.filter(w=>inP(w.d));
 const sm=(a,f)=>a.reduce((s,x)=>s+(+f(x)||0),0),dl=O.filter(o=>o.st=='d'),wy=O.filter(o=>o.st=='w'),cn=O.filter(o=>o.st=='c');
-const coll=sm(dl,o=>o.s)-sm(dl,o=>o.c)-sm(E,e=>e.a),wdT=sm(W,w=>w.a);
-return{O,E,W,coll,wdT,net:coll-wdT,wy:wy.length,wyV:sm(wy,o=>o.s),cn:cn.length,cnV:sm(cn,o=>o.s),me:sm(W.filter(w=>w.w=='me'),w=>w.a),pt:sm(W.filter(w=>w.w=='p'),w=>w.a)}}
+const dlV=sm(dl,o=>o.s),cogs=sm(dl,o=>o.c),eb=k=>sm(E.filter(e=>e.k==k),e=>e.a),coll=dlV-(S.cogs===false?0:cogs)-sm(E,e=>e.a),wdT=sm(W,w=>w.a);
+return{dl:dl.length,dlV,cogs,eT:sm(E,e=>e.a),ads:eb('ads'),tools:eb('tools'),pack:eb('pack'),ship:eb('ship'),goods:eb('goods'),gship:eb('gship'),O,E,W,coll,wdT,net:coll-wdT,wy:wy.length,wyV:sm(wy,o=>o.s),cn:cn.length,cnV:sm(cn,o=>o.s),me:sm(W.filter(w=>w.w=='me'),w=>w.a),pt:sm(W.filter(w=>w.w=='p'),w=>w.a)}}
+function mig(){S.inv=S.inv||[];S.low=S.low??5;S.exp.forEach(e=>{if(typeof e.k=='number')e.k=['ads','ship','ship','tools','tools'][e.k]||'tools'})}
+const PL={tiktok:'TikTok',meta:'Meta',conv:'Converted Order'},CAT=['ads','tools','pack','ship','goods','gship'];
 function toggleLang(){S.lang=S.lang=='ar'?'en':'ar';save()}
 function addBrand(){const n=prompt(t('nb'));if(n&&n.trim()){const id=uid();S.brands.push({id,name:n.trim()});S.cur=id;save()}}
 function renBrand(id){const n=prompt(t('ren'),bn(id));if(n&&n.trim()){S.brands.find(b=>b.id==id).name=n.trim();save()}}
@@ -103,19 +128,40 @@ const bOpts=sel=>opt(S.brands.map(b=>[b.id,b.name]),sel||(S.cur!='all'?S.cur:S.b
 const stT={d:'s-d',w:'s-w',c:'s-c'};
 const actions=(k,id)=>`<button class="btn ghost sm" onclick="editI('${k}','${id}')">✎</button><button class="btn danger sm" onclick="delI('${k}','${id}')">✕</button>`;
 function release(o){if(o.pid&&o.st!='c'){const p=S.inv.find(x=>x.id==o.pid);if(p)p.q+=o.qty||0}}
-function delI(k,id){if(k=='orders'){const o=S.orders.find(x=>x.id==id);if(o)release(o)}S[k]=S[k].filter(x=>x.id!=id);save()}
+function stk(id,n){const p=S.inv.find(x=>x.id==id);if(p)p.q=Math.max(0,p.q+n)}
+function delI(k,id){if(k=='exp'){const e=S.exp.find(x=>x.id==id);if(e&&e.rv)stk(e.pid,-e.qty)}if(k=='orders'){const o=S.orders.find(x=>x.id==id);if(o)release(o)}S[k]=S[k].filter(x=>x.id!=id);save()}
 function editI(k,id){ed={k,id};render();$('#frm')?.scrollIntoView({behavior:'smooth',block:'center'})}
 const cur=k=>ed&&ed.k==k?S[k].find(x=>x.id==ed.id)||{}:{};
 const val=id=>document.getElementById(id).value;
 function saveI(k,o){if(ed&&ed.k==k){Object.assign(S[k].find(x=>x.id==ed.id),o)}else S[k].unshift({id:uid(),...o});ed=null;save()}
-function sExp(){if(!+val('ea'))return;saveI('exp',{t:val('et')||t('exp'),k:+val('ek'),a:+val('ea'),d:val('ed')||ds(0),b:val('eb')})}
+function onCat(){const k=val('ek');$('#xads').style.display=k=='ads'?'block':'none';$('#xgd').style.display=k=='goods'?'grid':'none'}
+function onGp(){const p=S.inv.find(x=>x.id==val('ep'));if(p){$('#eb').value=p.b;$('#euc').value=p.c;if(!+val('eq'))$('#eq').value=1}onGd()}
+function onGd(){$('#ea').value=(+val('eq')||0)*(+val('euc')||0)}
+function sExp(){const k=val('ek');let a=+val('ea'),pid='',qty=0,uc=0,rv=false;
+if(k=='goods'){pid=val('ep');qty=Math.max(0,Math.floor(+val('eq'))||0);uc=+val('euc')||0;a=qty*uc;rv=$('#erv').checked&&!!pid&&qty>0}
+if(!a)return;const old=ed&&ed.k=='exp'?S.exp.find(x=>x.id==ed.id):null;
+if(old&&old.rv)stk(old.pid,-old.qty);if(rv)stk(pid,qty);
+saveI('exp',{t:val('et')||(k=='goods'&&pid?pn(pid):t('cn')[k]),k,a,d:val('ed')||ds(0),b:val('eb'),pl:k=='ads'?val('epl'):'',pid,qty,uc,rv})}
+function recvG(id){const e=S.exp.find(x=>x.id==id);if(e&&!e.rv&&e.pid){stk(e.pid,e.qty);e.rv=true;save();toast(t('inStock')+' '+pn(e.pid)+' +'+e.qty)}}
 function sWd(){if(!+val('wa'))return;saveI('wd',{w:val('ww'),a:+val('wa'),d:val('wdt')||ds(0),n:val('wn')})}
 function cancelEd(){ed=null;render()}
 const btns=k=>`<div class="full row"><button class="btn" onclick="${k}()">${ed?t('save'):t('add')}</button>${ed?`<button class="btn ghost" onclick="cancelEd()">${t('cancel')}</button>`:''}</div>`;
 const L=(l,h)=>`<label class="row" style="display:block;font-size:12px;color:var(--m)">${l}${h}</label>`;
-function vOv(){const c=calc();return`<div class="bank"><div class="chip"></div><div class="lbl">${t('net').toUpperCase()}</div><div class="big"><small>EGP</small>${fm(c.net)}</div><div class="sub">${t('coll')}: EGP ${fm(c.coll)}</div>
-<div class="stats"><div><b>EGP ${fm(c.coll)}</b>${t('coll')}</div><div><b>${c.wy} · EGP ${fm(c.wyV)}</b>${t('way')}</div><div><b>${c.cn} · EGP ${fm(c.cnV)}</b>${t('canc')}</div><div><b>${c.O.length}</b>${t('ordN')}</div></div></div>
-<div class="grid"><div class="card"><div class="lbl">${t('tm')}</div><div class="big" style="font-size:24px">${fm(c.me)}</div></div><div class="card"><div class="lbl">${t('tp')}</div><div class="big" style="font-size:24px">${fm(c.pt)}</div></div></div>`}
+let slide=0;
+function invS(){const P=S.inv.filter(p=>S.cur=='all'||p.b==S.cur);return{v:P.reduce((a,p)=>a+p.q*p.c,0),pcs:P.reduce((a,p)=>a+p.q,0),n:P.length}}
+function cs3d(el){[...el.children].forEach(c=>{const o=(c.offsetLeft-el.scrollLeft)/(c.offsetWidth||1);c.style.setProperty('--sy',(Math.max(-1,Math.min(1,o))*-20).toFixed(1));c.style.setProperty('--sc',(1-Math.min(1,Math.abs(o))*.07).toFixed(3))})}
+function tilt(){document.querySelectorAll('.bank').forEach(b=>{b.onpointermove=e=>{const r=b.getBoundingClientRect(),x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;b.style.setProperty('--ry',((x-.5)*16).toFixed(1));b.style.setProperty('--rx',((.5-y)*16).toFixed(1));b.style.setProperty('--gx',(x*100).toFixed(0)+'%');b.style.setProperty('--gy',(y*100).toFixed(0)+'%')};b.onpointerleave=b.onpointercancel=()=>{b.style.setProperty('--ry',0);b.style.setProperty('--rx',0);b.style.setProperty('--gx','30%');b.style.setProperty('--gy','0%')}})}
+function onCs(el){cs3d(el);const i=Math.min(3,Math.max(0,Math.round(el.scrollLeft/(el.children[0].offsetWidth+10))));if(i!=slide){slide=i;document.querySelectorAll('.dots2 span').forEach((d,k)=>d.classList.toggle('on',k==i))}}
+function slideTo(i){i=Math.max(0,Math.min(3,i));const el=$('#cs');el.scrollTo({left:i*(el.children[0].offsetWidth+10),behavior:'smooth'})}
+function vOv(){const c=calc(),iv=invS(),E=x=>'EGP '+fm(x);
+const rw=(col,l,n,v)=>`<div class="rw"><span><i class="dt" style="background:${col}"></i>${l}</span><span><b>${n}</b>${v==null?'':' · '+E(v)}</span></div>`;
+const st=(l,v)=>`<div><b>${E(v)}</b>${l}</div>`;
+const cards=[
+`<div class="bank"><div class="chip"></div><div class="lbl">${t('net').toUpperCase()}</div><div class="big"><small>EGP</small>${fm(c.net)}</div><div class="sub">${t('sumC')}</div><div class="stats">${st(t('coll'),c.coll)}${st(t('tt'),c.wdT)}${st(t('tm'),c.me)}${st(t('tp'),c.pt)}</div></div>`,
+`<div class="bank c2"><div class="lbl">${t('shipC').toUpperCase()}</div><div style="margin-top:6px">${rw('#ffb020',t('w'),c.wy,c.wyV)}${rw('#2ecc8f',t('delv'),c.dl,c.dlV)}${rw('#ff5a5f',t('ret'),c.cn)}</div><div class="sub" style="margin:12px 0 0;color:#d7ccff">${t('ordN')}: ${c.O.length}</div></div>`,
+`<div class="bank c3"><div class="lbl">${t('costC').toUpperCase()}</div><div class="big"><small>EGP</small>${fm(c.eT)}</div><div class="sub">${t('totE')}</div><div class="stats">${st(t('shipE'),c.ship)}${st(t('gshipE'),c.gship)}${st(t('packE'),c.pack)}${st(t('cogsE'),c.cogs)}${st(t('goodsE'),c.goods)}${st(t('advT'),c.ads+c.tools)}</div></div>`,
+`<div class="bank c4"><div class="chip"></div><div class="lbl">${t('stockC').toUpperCase()}</div><div class="big"><small>EGP</small>${fm(iv.v)}</div><div class="sub">${t('sval')}</div><div class="stats"><div><b>${fm(iv.pcs)}</b>${t('pcs')}</div><div><b>${iv.n}</b>${t('prods')}</div></div></div>`];
+return`<div class="cs" id="cs" onscroll="onCs(this)">${cards.join('')}</div><div class="dots2"><button class="btn ghost sm" onclick="slideTo(slide-1)">‹</button>${cards.map((_,i)=>`<span class="${i==slide?'on':''}" onclick="slideTo(${i})"></span>`).join('')}<button class="btn ghost sm" onclick="slideTo(slide+1)">›</button></div>`+vRep()}
 const pn=id=>(S.inv.find(p=>p.id==id)||{}).n||'';
 function vOrders(){const c=cur('orders'),O=calc().O.slice().sort((a,b)=>b.d.localeCompare(a.d)),q=c.qty||1,u=c.s!=null?c.s/q:'',uc=c.c!=null?c.c/q:'';
 return`<h2>${t('orders')}</h2><div class="card" id="frm"><div class="form">
@@ -148,34 +194,61 @@ ${lw.length?`<div class="card" style="border-color:var(--er);background:#ff5a5f1
 <div class="card">${P.map(p=>`<div class="item"><div class="i"><b>${esc(p.n)}</b><small>${esc(bn(p.b))} · ${t('uc')} ${fm(p.c)} · ${t('up')} ${fm(p.p)}</small></div><span class="tag ${p.q<=0?'s-c':p.q<=S.low?'s-w':'s-d'}">${p.q<=0?t('out'):p.q}</span><button class="btn ghost sm" onclick="addSt('${p.id}')">${t('addst')}</button>${actions('inv',p.id)}</div>`).join('')||`<div class="empty">${t('empty')}</div>`}</div>`}
 function sInv(){const n=val('in').trim();if(!n)return;saveI('inv',{n,b:val('ib'),q:Math.max(0,+val('iq')||0),c:+val('ic')||0,p:+val('ip')||0})}
 function addSt(id){const n=+prompt(t('addq'));if(n){const p=S.inv.find(x=>x.id==id);p.q=Math.max(0,p.q+n);save()}}
-function vMoney(){const c=calc(),e=cur('exp'),w=cur('wd'),k=t('cats');
+function vMoney(){const c=calc(),e=cur('exp'),w=cur('wd'),k=t('cn');
 return`<h2>${t('exp')}</h2><div class="card" id="frm"><div class="form">
-<input id="et" class="full" placeholder="${t('title')}" value="${esc(e.t)}"><select id="ek">${opt(k.map((x,i)=>[i,x]),e.k??0)}</select><select id="eb">${bOpts(e.b)}</select>
+<select id="ek" class="full" onchange="onCat()">${CAT.map(x=>`<option value="${x}"${x==(e.k||'ads')?' selected':''}>${k[x]}</option>`).join('')}</select>
+<div id="xads" class="full" style="display:${(e.k||'ads')=='ads'?'block':'none'}"><select id="epl" style="width:100%">${opt(Object.entries(PL),e.pl||'tiktok')}</select></div>
+<div id="xgd" class="full form" style="display:${e.k=='goods'?'grid':'none'}"><select id="ep" class="full" onchange="onGp()"><option value="">${t('gpick')}</option>${S.inv.map(p=>`<option value="${p.id}"${p.id==e.pid?' selected':''}>${esc(p.n)} — ${p.q}</option>`).join('')}</select>
+<input id="eq" type="number" min="1" inputmode="numeric" placeholder="${t('qty')}" value="${e.qty||''}" oninput="onGd()"><input id="euc" type="number" inputmode="decimal" placeholder="${t('uc')}" value="${e.uc??''}" oninput="onGd()">
+<label class="full" style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="erv" ${e.rv?'checked':''} style="width:20px;height:20px;padding:0"> ${t('recvLbl')}</label></div>
+<input id="et" class="full" placeholder="${t('title')}" value="${esc(e.t)}"><select id="eb">${bOpts(e.b)}</select>
 <input id="ea" type="number" inputmode="decimal" placeholder="${t('amount')}" value="${e.a??''}"><input id="ed" type="date" value="${e.d||ds(0)}">${btns('sExp')}</div></div>
-<div class="card">${c.E.map(x=>`<div class="item"><div class="i"><b>${esc(x.t)}</b><small>${esc(k[x.k]||'')} · ${esc(bn(x.b))} · ${x.d}</small></div><div class="amt">-${fm(x.a)}</div>${actions('exp',x.id)}</div>`).join('')||`<div class="empty">${t('empty')}</div>`}</div>
+<div class="card">${c.E.slice().sort((a,b)=>b.d.localeCompare(a.d)).map(x=>`<div class="item"><div class="i"><b>${esc(x.t)}</b><small>${esc(k[x.k]||'')}${x.pl?' · '+PL[x.pl]:''} · ${esc(bn(x.b))} · ${x.d}${x.k=='goods'&&x.pid?' · '+esc(pn(x.pid))+' ×'+x.qty+' @'+fm(x.uc):''}</small></div><div class="amt">-${fm(x.a)}</div>${x.k=='goods'&&x.pid?(x.rv?`<span class="tag s-d">${t('inStock')}</span>`:`<button class="tag s-w" onclick="recvG('${x.id}')">${t('recvBtn')}</button>`):''}${actions('exp',x.id)}</div>`).join('')||`<div class="empty">${t('empty')}</div>`}</div>
 <h2>${t('wd')}</h2><div class="grid"><div class="card"><div class="lbl">${t('tm')}</div><b style="font-size:20px">${fm(c.me)}</b></div><div class="card"><div class="lbl">${t('tp')}</div><b style="font-size:20px">${fm(c.pt)}</b></div><div class="card"><div class="lbl">${t('tt')}</div><b style="font-size:20px">${fm(c.wdT)}</b></div><div class="card"><div class="lbl">${t('df')}</div><b style="font-size:20px">${fm(Math.abs(c.me-c.pt))}</b></div></div>
 <div class="card" id="frm2"><div class="form"><select id="ww">${opt([['me',S.names.me],['p',S.names.p]],w.w||'me')}</select><input id="wdt" type="date" value="${w.d||ds(0)}">
 <input id="wa" type="number" inputmode="decimal" placeholder="${t('amount')}" value="${w.a??''}"><input id="wn" placeholder="${t('note')}" value="${esc(w.n)}">${btns('sWd')}</div></div>
 <div class="card">${c.W.slice().sort((a,b)=>b.d.localeCompare(a.d)).map(x=>`<div class="item"><div class="i"><b>${esc(x.w=='me'?S.names.me:S.names.p)}</b><small>${esc(x.n)} · ${x.d}</small></div><div class="amt">-${fm(x.a)}</div>${actions('wd',x.id)}</div>`).join('')||`<div class="empty">${t('empty')}</div>`}</div>`}
-function vMore(){const k=t('cats'),by={};S.exp.filter(e=>inP(e.d)&&(S.cur=='all'||e.b==S.cur)).forEach(e=>by[e.k]=(by[e.k]||0)+e.a);const mx=Math.max(1,...Object.values(by));
-const rows=S.brands.map(b=>{const O=S.orders.filter(o=>o.b==b.id&&inP(o.d)&&o.st=='d'),E=S.exp.filter(e=>e.b==b.id&&inP(e.d));const s=O.reduce((a,o)=>a+o.s,0),c=O.reduce((a,o)=>a+o.c,0),x=E.reduce((a,e)=>a+e.a,0);
-return`<tr><td>${esc(b.name)} <a href="#" onclick="renBrand('${b.id}');return false">✎</a></td><td>${fm(s)}</td><td>${fm(c)}</td><td>${fm(x)}</td><td><b>${fm(s-c-x)}</b></td></tr>`}).join('');
+function vRep(){const c=calc(),tot=c.O.length,pc=(a,b)=>b?(a/b*100).toFixed(1)+'%':'—',kp=(l,v,col)=>`<div class="card"><div class="lbl">${l}</div><b style="font-size:22px;color:${col}">${v}</b></div>`;
+return`<h2>${t('kpi')}</h2><div class="grid">${kp(t('kDel'),pc(c.dl,tot),'var(--ok)')}${kp(t('kRet'),pc(c.cn,tot),'var(--er)')}${kp(t('kMar'),pc(c.coll,c.dlV),'#b58cf5')}${kp(t('kAd'),tot?'EGP '+fm(c.ads/tot):'—','var(--wa)')}</div>
+<div id="chmsg" class="empty" style="display:none"></div>
+${[['c1','chTrend',260],['c2','chExp',220],['c3','chSt',250],['c4','chCat',270],['c5','chAds',250]].map(([id,k,h])=>`<div class="card"><div class="lbl" style="margin-bottom:8px;letter-spacing:0;font-size:14px">${t(k)}</div><div style="position:relative;height:${h}px"><canvas id="${id}"></canvas></div></div>`).join('')}
+`}
+function vMore(){
+const rows=S.brands.map(b=>{const O=S.orders.filter(o=>o.b==b.id&&inP(o.d)&&o.st=='d'),E=S.exp.filter(e=>e.b==b.id&&inP(e.d));const s=O.reduce((a,o)=>a+o.s,0),cg=O.reduce((a,o)=>a+o.c,0),x=E.reduce((a,e)=>a+e.a,0);
+return`<tr><td>${esc(b.name)} <a href="#" onclick="renBrand('${b.id}');return false">✎</a></td><td>${fm(s)}</td><td>${fm(cg)}</td><td>${fm(x)}</td><td><b>${fm(s-(S.cogs===false?0:cg)-x)}</b></td></tr>`}).join('');
 return`<h2>${t('bs')}</h2><div class="card" style="overflow-x:auto"><table><tr><th></th><th>${t('sales')}</th><th>${t('cost')}</th><th>${t('exp')}</th><th>${t('net2')}</th></tr>${rows}</table></div>
-<h2>${t('ec')}</h2><div class="card">${Object.keys(by).map(i=>`<div style="margin-bottom:10px">${esc(k[i]||'')}: <b>${fm(by[i])}</b><div class="bar" style="width:${by[i]/mx*100}%"></div></div>`).join('')||`<div class="empty">${t('empty')}</div>`}</div>
-<h2>${t('set')}</h2><div class="card"><div class="form"><input placeholder="${t('nm')}" value="${esc(S.names.me)}" onchange="S.names.me=this.value;save()"><input placeholder="${t('np')}" value="${esc(S.names.p)}" onchange="S.names.p=this.value;save()"><label class="full" style="grid-column:1/-1;font-size:12px;color:var(--m)">${t('thr')}</label><input type="number" min="0" value="${S.low}" onchange="S.low=+this.value||0;save()"></div></div>
+<h2>${t('set')}</h2><div class="card"><div class="form"><input placeholder="${t('nm')}" value="${esc(S.names.me)}" onchange="S.names.me=this.value;save()"><input placeholder="${t('np')}" value="${esc(S.names.p)}" onchange="S.names.p=this.value;save()"><label class="full" style="grid-column:1/-1;font-size:12px;color:var(--m)">${t('thr')}</label><input type="number" min="0" value="${S.low}" onchange="S.low=+this.value||0;save()">
+<label class="full" style="grid-column:1/-1;display:flex;gap:8px;align-items:flex-start;font-size:13px;color:var(--m)"><input type="checkbox" ${S.cogs!==false?'checked':''} onchange="S.cogs=this.checked;save()" style="width:20px;height:20px;padding:0;flex:none"> ${t('cogsT')}</label></div></div>
 <h2>${t('bk')}</h2><div class="card row"><button class="btn" onclick="exportJ()">${t('ex')}</button><button class="btn ghost" onclick="$('#imp').click()">${t('im')}</button><button class="btn danger" onclick="clr()">${t('clr')}</button></div>`}
+let charts=[];const COL=['#8a3fe0','#2ecc8f','#ffb020','#ff5a5f','#4aa3ff','#e05fd0'];
+async function drawCharts(){try{await loadLib('ch')}catch(e){const m=$('#chmsg');if(m){m.textContent=t('chErr');m.style.display='block'}return}
+if(S.tab!='ov'||!$('#c1'))return;charts.forEach(x=>x.destroy());charts=[];
+Chart.defaults.color='#a9a4ba';Chart.defaults.borderColor='#ffffff14';Chart.defaults.font.family='-apple-system,Segoe UI,Tahoma,Arial,sans-serif';
+const c=calc(),days=S.period=='all'?999:S.period=='month'?31:+S.period,mo=days>62,key=d=>mo?d.slice(0,7):d.slice(5),B={},g=d=>B[key(d)]??(B[key(d)]={k:key(d),d,s:0,p:0,e:0,w:0});
+c.O.filter(o=>o.st=='d').forEach(o=>{const b=g(o.d);b.s+=o.s;b.p+=o.s-(S.cogs===false?0:o.c)});c.E.forEach(e=>{const b=g(e.d);b.e+=e.a;b.p-=e.a});c.W.forEach(w=>{g(w.d).w+=w.a});
+const bs=Object.values(B).sort((a,b)=>a.d.localeCompare(b.d)),lb=bs.map(b=>b.k),mk=(id,cfg)=>{const el=$('#'+id);if(el)charts.push(new Chart(el,cfg))},
+op={responsive:true,maintainAspectRatio:false,interaction:{mode:'index',intersect:false},scales:{y:{beginAtZero:true,ticks:{callback:v=>fm(v)}}}};
+mk('c1',{type:'line',data:{labels:lb,datasets:[{label:t('salesS'),data:bs.map(b=>b.s),borderColor:COL[0],backgroundColor:COL[0]+'33',fill:true,tension:.35},{label:t('prof'),data:bs.map(b=>b.p),borderColor:COL[1],tension:.35}]},options:op});
+mk('c2',{type:'bar',data:{labels:lb,datasets:[{label:t('exp'),data:bs.map(b=>b.e),backgroundColor:COL[3]},{label:t('wd'),data:bs.map(b=>b.w),backgroundColor:COL[2]}]},options:op});
+const dn=(id,names,vals,cols)=>{const T=vals.reduce((a,b)=>a+b,0),el=$('#'+id);if(!el)return;if(!T){el.parentNode.innerHTML=`<div class="empty">${t('empty')}</div>`;return}
+mk(id,{type:'doughnut',data:{labels:names.map((n,i)=>`${n} ${(vals[i]/T*100).toFixed(0)}%`),datasets:[{data:vals,backgroundColor:cols,borderWidth:0}]},options:{responsive:true,maintainAspectRatio:false,cutout:'62%',plugins:{legend:{position:'bottom',labels:{boxWidth:12,padding:12}},tooltip:{callbacks:{label:x=>` ${x.label.replace(/ \d+%$/,'')}: ${fm(x.raw)} (${(x.raw/T*100).toFixed(1)}%)`}}}}})};
+dn('c3',[t('delv'),t('w'),t('ret')],[c.dl,c.wy,c.cn],[COL[1],COL[2],COL[3]]);
+dn('c4',CAT.map(x=>t('cn')[x]),CAT.map(x=>c.E.filter(e=>e.k==x).reduce((a,e)=>a+e.a,0)),COL);
+dn('c5',Object.values(PL),Object.keys(PL).map(p=>c.E.filter(e=>e.k=='ads'&&e.pl==p).reduce((a,e)=>a+e.a,0)),[COL[0],COL[4],COL[5]])}
 function exportJ(){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(S,null,1)],{type:'application/json'}));a.download='scaletrick-backup-'+ds(0)+'.json';a.click()}
-$('#imp').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const j=JSON.parse(r.result);if(!j.orders||!j.exp||!j.wd||!j.brands)throw 0;S={...demo(),inv:[],low:5,...j};save()}catch(x){alert(t('bad'))}};r.readAsText(f);e.target.value=''};
+$('#imp').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const j=JSON.parse(r.result);if(!j.orders||!j.exp||!j.wd||!j.brands)throw 0;S={...demo(),inv:[],low:5,...j};mig();save()}catch(x){alert(t('bad'))}};r.readAsText(f);e.target.value=''};
 function clr(){if(confirm(t('sure'))){S={lang:S.lang,cur:'b1',period:'30',tab:'ov',names:S.names,brands:[{id:'b1',name:'My Brand'}],orders:[],exp:[],wd:[],inv:[],low:S.low};save()}}
 function render(){document.documentElement.lang=S.lang;document.documentElement.dir=S.lang=='ar'?'rtl':'ltr';
 $('#lg').textContent=t('lang');
 $('#brand').innerHTML=opt([['all',t('all')],...S.brands.map(b=>[b.id,b.name])],S.cur);
 $('#per').innerHTML=opt([['7',t('p7')],['30',t('p30')],['month',t('pm')],['all',t('pa')]],S.period);
-const tabs=[['ov','▦',t('ov')],['orders','🧾',t('orders')],['inv','📦',t('inv')],['money','💸',t('money')],['more','📈',t('more')]];
+const tabs=[['ov','▦',t('ov')],['orders','🧾',t('orders')],['inv','📦',t('inv')],['money','💸',t('money')],['more','⚙️',t('more')]];
 $('#nav').innerHTML=tabs.map(x=>`<button class="${S.tab==x[0]?'on':''}" onclick="tab('${x[0]}')"><span>${x[1]}</span>${x[2]}</button>`).join('');
-$('#app').innerHTML={ov:vOv,orders:vOrders,inv:vInv,money:vMoney,more:vMore}[S.tab]()}
+charts.forEach(x=>x.destroy());charts=[];document.documentElement.style.setProperty('--dir',S.lang=='ar'?'rtl':'ltr');
+$('#app').innerHTML={ov:vOv,orders:vOrders,inv:vInv,money:vMoney,more:vMore}[S.tab]();
+const cs=$('#cs');if(cs)cs.scrollLeft=slide*(cs.children[0].offsetWidth+10);if(S.tab=='ov')drawCharts();if(cs){cs3d(cs);tilt()}}
 
-const LIB={qr:'https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js',ocr:'https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js'};
+const LIB={qr:'https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js',ocr:'https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js',ch:'https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.js'};
 const lp={};function loadLib(k){return lp[k]||(lp[k]=new Promise((res,rej)=>{const e=document.createElement('script');e.src=LIB[k];e.onload=res;e.onerror=()=>{delete lp[k];rej(new Error('load'))};document.head.appendChild(e)}))}
 let qr=null,scT='on';
 const ss=m=>{const e=$('#scs');if(e)e.textContent=m};
